@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../.."
+		},
+		{
+			"path": "../../../../../../Downloads/stitch_our_educational_programs"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "stitch_our_educational_programs"
+	}
+}

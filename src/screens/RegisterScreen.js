@@ -1,165 +1,95 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  ScrollView,
-  ActivityIndicator,
+  View, Text, TouchableOpacity, StyleSheet, ScrollView, Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING, SHADOWS } from '../theme';
-import { useAuth } from '../context/AuthContext';
 
-const RegisterScreen = ({ navigation }) => {
-  const { login } = useAuth();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
+const STEPS = [
+  {
+    icon: 'chatbubble-ellipses',
+    color: COLORS.primary,
+    title: 'Submit an Inquiry',
+    desc: 'Fill out the admission inquiry form with your details and program of interest.',
+  },
+  {
+    icon: 'call',
+    color: COLORS.green,
+    title: 'Get a Callback',
+    desc: 'Our counselor will contact you within 24 hours to discuss the right program for your child.',
+  },
+  {
+    icon: 'school',
+    color: COLORS.accentOrange,
+    title: 'Enroll & Get Credentials',
+    desc: 'Once enrolled, you will receive your Student ID and password to access the Student Portal.',
+  },
+];
 
-  const handleRegister = async () => {
-    if (!name || !email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
-      return;
-    }
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
-      return;
-    }
-    if (password.length < 6) {
-      Alert.alert('Error', 'Password must be at least 6 characters');
-      return;
-    }
+const RegisterScreen = ({ navigation }) => (
+  <View style={styles.root}>
+    <View style={styles.header}>
+      <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+        <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
+      </TouchableOpacity>
+    </View>
 
-    setLoading(true);
-    try {
-      // After registration on the backend, auto-login
-      await login(email, password);
-      navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-    } catch (err) {
-      Alert.alert('Registration Failed', err.message || 'Please try again');
-    } finally {
-      setLoading(false);
-    }
-  };
+    <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.logoBadge}>
+        <Ionicons name="person-add" size={36} color={COLORS.white} />
+      </View>
+      <Text style={styles.title}>How to Register</Text>
+      <Text style={styles.subtitle}>
+        Student accounts are created by the institution after enrollment. Here's how to get started:
+      </Text>
 
-  return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.textDark} />
+      <View style={styles.stepsContainer}>
+        {STEPS.map((step, index) => (
+          <View key={index} style={styles.stepCard}>
+            <View style={styles.stepLeft}>
+              <View style={[styles.stepIcon, { backgroundColor: `${step.color}12` }]}>
+                <Ionicons name={step.icon} size={22} color={step.color} />
+              </View>
+              {index < STEPS.length - 1 && <View style={styles.stepLine} />}
+            </View>
+            <View style={styles.stepBody}>
+              <Text style={styles.stepNum}>Step {index + 1}</Text>
+              <Text style={styles.stepTitle}>{step.title}</Text>
+              <Text style={styles.stepDesc}>{step.desc}</Text>
+            </View>
+          </View>
+        ))}
+      </View>
+
+      <TouchableOpacity
+        style={styles.inquiryBtn}
+        onPress={() => navigation.navigate('Contact')}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.inquiryBtnText}>Start Admission Inquiry</Text>
+        <Ionicons name="arrow-forward" size={18} color={COLORS.white} />
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.callBtn}
+        onPress={() => Linking.openURL('tel:+919876543210')}
+        activeOpacity={0.8}
+      >
+        <Ionicons name="call" size={18} color={COLORS.primary} />
+        <Text style={styles.callBtnText}>Call Us Directly</Text>
+      </TouchableOpacity>
+
+      <View style={styles.alreadyRow}>
+        <Text style={styles.alreadyText}>Already have credentials?</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+          <Text style={styles.loginLink}>Sign In</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.logoBadge}>
-          <Ionicons name="calculator" size={40} color={COLORS.white} />
-        </View>
-        <Text style={styles.title}>Create Account</Text>
-        <Text style={styles.subtitle}>Join Ascento Abacus today.</Text>
-
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Full Name</Text>
-            <View style={styles.inputContainer}>
-              <Ionicons name="person-outline" size={20} color={COLORS.textLight} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Enter your full name"
-                placeholderTextColor={COLORS.textLight}
-                value={name}
-                onChangeText={setName}
-                autoCapitalize="words"
-              />
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email Address</Text>
-            <View style={styles.inputContainer}>
-              <Ionicons name="mail-outline" size={20} color={COLORS.textLight} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="you@example.com"
-                placeholderTextColor={COLORS.textLight}
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.inputContainer}>
-              <Ionicons name="lock-closed-outline" size={20} color={COLORS.textLight} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Min 6 characters"
-                placeholderTextColor={COLORS.textLight}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-              />
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeIcon}>
-                <Ionicons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={COLORS.textMid} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Confirm Password</Text>
-            <View style={styles.inputContainer}>
-              <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.textLight} style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Re-enter password"
-                placeholderTextColor={COLORS.textLight}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                secureTextEntry={!showPassword}
-              />
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.registerBtn, loading && styles.btnDisabled]}
-            onPress={handleRegister}
-            activeOpacity={0.8}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <>
-                <Text style={styles.registerBtnText}>Create Account</Text>
-                <Ionicons name="person-add-outline" size={20} color={COLORS.white} />
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account?</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.loginText}>Sign In</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
-  );
-};
+      <View style={{ height: 40 }} />
+    </ScrollView>
+  </View>
+);
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.backgroundLight },
@@ -176,31 +106,40 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xl, ...SHADOWS.elevated,
   },
   title: { fontSize: 28, fontWeight: '800', color: COLORS.textDark, marginBottom: SPACING.xs },
-  subtitle: { fontSize: 15, color: COLORS.textMid, marginBottom: SPACING.xxxl },
-  form: { gap: SPACING.lg },
-  inputGroup: { gap: SPACING.xs },
-  label: { fontSize: 13, fontWeight: '600', color: COLORS.textDark, marginLeft: 4 },
-  inputContainer: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: COLORS.white, borderWidth: 1, borderColor: COLORS.borderLight,
-    borderRadius: RADIUS.lg, height: 54, ...SHADOWS.card,
+  subtitle: { fontSize: 14, color: COLORS.textMid, lineHeight: 22, marginBottom: SPACING.xxl },
+  stepsContainer: { gap: 0 },
+  stepCard: { flexDirection: 'row', gap: SPACING.lg },
+  stepLeft: { alignItems: 'center', width: 48 },
+  stepIcon: {
+    width: 48, height: 48, borderRadius: RADIUS.full,
+    alignItems: 'center', justifyContent: 'center',
   },
-  inputIcon: { paddingHorizontal: SPACING.md },
-  input: { flex: 1, height: '100%', fontSize: 15, color: COLORS.textDark },
-  eyeIcon: { paddingHorizontal: SPACING.md },
-  registerBtn: {
+  stepLine: {
+    width: 2, flex: 1, backgroundColor: COLORS.borderLight,
+    marginVertical: SPACING.xs,
+  },
+  stepBody: { flex: 1, paddingBottom: SPACING.xxl },
+  stepNum: { fontSize: 11, fontWeight: '700', color: COLORS.textLight, letterSpacing: 1, marginBottom: 2 },
+  stepTitle: { fontSize: 16, fontWeight: '700', color: COLORS.textDark, marginBottom: SPACING.xs },
+  stepDesc: { fontSize: 13, color: COLORS.textMid, lineHeight: 20 },
+  inquiryBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: SPACING.sm, backgroundColor: COLORS.primary, borderRadius: RADIUS.xl,
     height: 56, marginTop: SPACING.md, ...SHADOWS.elevated,
   },
-  btnDisabled: { opacity: 0.7 },
-  registerBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '700' },
-  footer: {
-    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
-    gap: SPACING.xs, marginTop: SPACING.xxxl, marginBottom: SPACING.xxxl,
+  inquiryBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '700' },
+  callBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: SPACING.sm, borderWidth: 1.5, borderColor: COLORS.primary,
+    borderRadius: RADIUS.xl, height: 52, marginTop: SPACING.md,
   },
-  footerText: { color: COLORS.textMid, fontSize: 14 },
-  loginText: { color: COLORS.primary, fontSize: 14, fontWeight: '700' },
+  callBtnText: { color: COLORS.primary, fontSize: 15, fontWeight: '700' },
+  alreadyRow: {
+    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
+    gap: SPACING.xs, marginTop: SPACING.xxxl,
+  },
+  alreadyText: { color: COLORS.textMid, fontSize: 14 },
+  loginLink: { color: COLORS.primary, fontSize: 14, fontWeight: '700' },
 });
 
 export default RegisterScreen;

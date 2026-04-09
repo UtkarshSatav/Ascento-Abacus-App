@@ -254,7 +254,7 @@ const HomeScreen = ({ navigation }) => {
               </View>
               <TouchableOpacity
                 style={styles.ctaBtn}
-                onPress={() => Alert.alert('Search', `Searching centers in: ${city}`)}
+                onPress={() => navigation.navigate('Centers')}
                 activeOpacity={0.85}
               >
                 <Text style={styles.ctaBtnText}>Search Centers</Text>

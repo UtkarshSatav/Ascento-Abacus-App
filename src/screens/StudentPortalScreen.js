@@ -82,7 +82,10 @@ const PortalContent = ({ navigation }) => {
   return (
     <View style={styles.root}>
       <View style={[styles.header, { paddingTop: (insets.top || 0) + SPACING.sm }]}>
-        <TouchableOpacity style={styles.headerBack} onPress={() => navigation.goBack()}>
+        <TouchableOpacity style={styles.headerBack} onPress={() => {
+          if (navigation.canGoBack()) navigation.goBack();
+          else navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+        }}>
           <Ionicons name="arrow-back" size={22} color={COLORS.textDark} />
         </TouchableOpacity>
         <View style={styles.headerLogoRow}>

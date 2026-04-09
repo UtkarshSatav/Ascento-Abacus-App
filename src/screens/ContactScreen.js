@@ -42,9 +42,10 @@ const ContactScreen = ({ navigation }) => {
     try {
       await submitInquiry({
         name,
-        email: 'user@example.com',
         phone,
-        message: `Age: ${age}, Program: ${program}, Message: ${message}`,
+        age: age || undefined,
+        program,
+        message: message || undefined,
       });
       Alert.alert('Success', 'Your inquiry has been submitted! We will contact you within 24 hours.');
       setName(''); setAge(''); setPhone(''); setMessage('');

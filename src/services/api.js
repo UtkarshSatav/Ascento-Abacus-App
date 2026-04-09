@@ -177,14 +177,21 @@ export async function changePassword(currentPassword, newPassword) {
 
 // ─── Inquiries (Contact Form) ────────────────────────────────────────────────
 
-export async function submitInquiry({ name, email, phone, message }) {
-  const res = await fetch(`${API_BASE}/inquiries`, {
+export async function submitInquiry({ name, phone, age, program, message }) {
+  const res = await fetch(`${API_BASE}/admin/enquiries`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, phone, message }),
+    body: JSON.stringify({
+      studentName: name,
+      email: 'app-inquiry@ascentoabacus.com',
+      phone,
+      course: program || 'General',
+      source: 'App',
+      message: [age ? `Child's Age: ${age}` : '', message || ''].filter(Boolean).join('. ') || 'Inquiry from app',
+    }),
   });
   const json = await res.json();
-  if (!res.ok) throw new Error(json.message || 'Failed to submit inquiry');
+  if (!res.ok) throw new Error(json.error || json.message || 'Failed to submit inquiry');
   return json;
 }
 

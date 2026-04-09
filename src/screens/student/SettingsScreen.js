@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert,
-  TextInput, ActivityIndicator,
+  TextInput, ActivityIndicator, Modal, Linking,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING, SHADOWS } from '../../theme';
@@ -11,6 +11,8 @@ import { changePassword } from '../../services/api';
 const SettingsScreen = ({ onLogout }) => {
   const { logout } = useAuth();
   const [showChangePass, setShowChangePass] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
@@ -119,21 +121,21 @@ const SettingsScreen = ({ onLogout }) => {
 
       <Text style={[styles.sectionTitle, { marginTop: SPACING.xxl }]}>Support</Text>
 
-      <View style={styles.menuItem}>
+      <TouchableOpacity style={styles.menuItem} onPress={() => setShowHelp(true)}>
         <View style={[styles.menuIcon, { backgroundColor: `${COLORS.green}15` }]}>
           <Ionicons name="help-circle" size={20} color={COLORS.green} />
         </View>
         <Text style={styles.menuText}>Help & Support</Text>
         <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
-      </View>
+      </TouchableOpacity>
 
-      <View style={styles.menuItem}>
+      <TouchableOpacity style={styles.menuItem} onPress={() => setShowAbout(true)}>
         <View style={[styles.menuIcon, { backgroundColor: `${COLORS.purple}15` }]}>
           <Ionicons name="information-circle" size={20} color={COLORS.purple} />
         </View>
         <Text style={styles.menuText}>About Ascento Abacus</Text>
         <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
-      </View>
+      </TouchableOpacity>
 
       {/* Logout */}
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
@@ -142,6 +144,91 @@ const SettingsScreen = ({ onLogout }) => {
       </TouchableOpacity>
 
       <Text style={styles.version}>Ascento Abacus v1.0.0</Text>
+
+      {/* Help & Support Modal */}
+      <Modal visible={showHelp} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Help & Support</Text>
+              <TouchableOpacity onPress={() => setShowHelp(false)}>
+                <Ionicons name="close-circle" size={28} color={COLORS.textLight} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <TouchableOpacity style={styles.helpItem} onPress={() => Linking.openURL('tel:+919876543210')}>
+                <View style={[styles.helpIcon, { backgroundColor: `${COLORS.primary}12` }]}>
+                  <Ionicons name="call" size={20} color={COLORS.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.helpLabel}>Call Support</Text>
+                  <Text style={styles.helpSub}>+91 98765 43210</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.helpItem} onPress={() => Linking.openURL('mailto:info@ascentoabacus.com')}>
+                <View style={[styles.helpIcon, { backgroundColor: `${COLORS.accentOrange}12` }]}>
+                  <Ionicons name="mail" size={20} color={COLORS.accentOrange} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.helpLabel}>Email Us</Text>
+                  <Text style={styles.helpSub}>info@ascentoabacus.com</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.helpItem} onPress={() => Linking.openURL('https://wa.me/919876543210')}>
+                <View style={[styles.helpIcon, { backgroundColor: `${COLORS.whatsapp}12` }]}>
+                  <Ionicons name="logo-whatsapp" size={20} color={COLORS.whatsapp} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.helpLabel}>WhatsApp</Text>
+                  <Text style={styles.helpSub}>Quick chat support</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={COLORS.textLight} />
+              </TouchableOpacity>
+              <View style={styles.helpNote}>
+                <Ionicons name="time" size={16} color={COLORS.textLight} />
+                <Text style={styles.helpNoteText}>Support hours: Mon-Sat, 9:00 AM - 7:00 PM</Text>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* About Modal */}
+      <Modal visible={showAbout} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>About Ascento Abacus</Text>
+              <TouchableOpacity onPress={() => setShowAbout(false)}>
+                <Ionicons name="close-circle" size={28} color={COLORS.textLight} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ alignItems: 'center', marginBottom: SPACING.xl }}>
+                <View style={styles.aboutLogo}>
+                  <Ionicons name="calculator" size={36} color={COLORS.white} />
+                </View>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: COLORS.textDark, marginTop: SPACING.md }}>Ascento Abacus</Text>
+                <Text style={{ fontSize: 13, color: COLORS.textLight }}>Version 1.0.0</Text>
+              </View>
+              <Text style={styles.aboutText}>
+                Ascento Abacus is a leading education platform dedicated to developing mental math skills
+                in children through the ancient art of Abacus and modern cognitive science.
+              </Text>
+              <Text style={styles.aboutText}>
+                With 50+ centers and 145,000+ lives impacted, we empower young minds with our scientifically
+                proven 2-hand methodology for whole-brain development.
+              </Text>
+              <Text style={styles.aboutText}>
+                D-168 C, Patel Garden, Dwarka, New Delhi{'\n'}
+                info@ascentoabacus.com
+              </Text>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       <View style={{ height: 30 }} />
     </ScrollView>
@@ -185,6 +272,37 @@ const styles = StyleSheet.create({
   },
   logoutText: { fontSize: 15, fontWeight: '700', color: '#ef4444' },
   version: { textAlign: 'center', fontSize: 12, color: COLORS.textLight, marginTop: SPACING.xl },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  modalContent: {
+    backgroundColor: COLORS.white, borderTopLeftRadius: RADIUS.xxl,
+    borderTopRightRadius: RADIUS.xxl, padding: SPACING.xxl, maxHeight: '70%',
+  },
+  modalHeader: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    marginBottom: SPACING.xl,
+  },
+  modalTitle: { fontSize: 20, fontWeight: '700', color: COLORS.textDark },
+  helpItem: {
+    flexDirection: 'row', alignItems: 'center', gap: SPACING.md,
+    padding: SPACING.lg, backgroundColor: COLORS.backgroundLight,
+    borderRadius: RADIUS.lg, marginBottom: SPACING.sm,
+  },
+  helpIcon: {
+    width: 44, height: 44, borderRadius: RADIUS.md,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  helpLabel: { fontSize: 15, fontWeight: '600', color: COLORS.textDark },
+  helpSub: { fontSize: 12, color: COLORS.textMid, marginTop: 2 },
+  helpNote: {
+    flexDirection: 'row', alignItems: 'center', gap: SPACING.sm,
+    marginTop: SPACING.lg, justifyContent: 'center',
+  },
+  helpNoteText: { fontSize: 12, color: COLORS.textLight },
+  aboutLogo: {
+    width: 64, height: 64, borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.primary, alignItems: 'center', justifyContent: 'center',
+  },
+  aboutText: { fontSize: 14, color: COLORS.textMid, lineHeight: 22, marginBottom: SPACING.lg },
 });
 
 export default SettingsScreen;

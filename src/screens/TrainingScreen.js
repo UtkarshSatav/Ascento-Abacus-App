@@ -10,12 +10,15 @@ import {
   ImageBackground,
   Alert,
   Linking,
+  ActivityIndicator,
+  Share,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS, SPACING, SHADOWS } from '../theme';
 import AppHeader from '../components/AppHeader';
 import BottomNav from '../components/BottomNav';
+import { submitInquiry } from '../services/api';
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const BENEFITS = [
@@ -107,7 +110,7 @@ const TrainingScreen = ({ navigation }) => {
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!name.trim() || !city.trim() || !experience) {
       Alert.alert('Incomplete', 'Please fill in all fields.');
       return;
@@ -117,19 +120,31 @@ const TrainingScreen = ({ navigation }) => {
       return;
     }
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      const expLabel = EXPERIENCE_OPTIONS.find(o => o.value === experience)?.label || experience;
+      await submitInquiry({
+        name: name.trim(),
+        phone: '',
+        program: 'Franchise Inquiry',
+        message: `City: ${city.trim()}, Experience: ${expLabel}`,
+      });
       Alert.alert(
-        '✅ Inquiry Sent!',
+        'Inquiry Sent!',
         `Thank you ${name}! Our team will contact you within 24 hours.`,
         [{ text: 'Great!', onPress: () => { setName(''); setCity(''); setExperience(''); setAgreed(false); } }]
       );
-    }, 1200);
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Failed to submit inquiry. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCall = () => Linking.openURL('tel:+911234567890');
   const handleWhatsApp = () => Linking.openURL('https://wa.me/911234567890');
-  const handleShare = () => Alert.alert('Share', 'Share link copied!');
+  const handleShare = () => Share.share({
+    message: 'Become an Ascento Abacus franchise partner! Join the educational revolution. Learn more at https://ascentoabacus.com/franchise',
+  });
 
   return (
     <View style={styles.root}>

@@ -10,6 +10,7 @@ import MoreScreen from '../screens/MoreScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import ContactScreen from '../screens/ContactScreen';
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
 import StudentPortalScreen from '../screens/StudentPortalScreen';
 
 const Stack = createStackNavigator();
@@ -28,6 +29,7 @@ const AppNavigator = () => (
       <Stack.Screen name="Login"          component={LoginScreen} />
       <Stack.Screen name="Register"       component={RegisterScreen} />
       <Stack.Screen name="Contact"        component={ContactScreen} />
+      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
       <Stack.Screen name="StudentPortal"  component={StudentPortalScreen} />
     </Stack.Navigator>
   </NavigationContainer>
